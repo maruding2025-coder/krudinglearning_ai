@@ -41,6 +41,7 @@ import { CalendarView } from './components/extras/CalendarView';
 import { MediaLibraryView } from './components/extras/MediaLibraryView';
 import { GamificationView } from './components/extras/GamificationView';
 import { ReportsView } from './components/extras/ReportsView';
+import { GoogleSheetsWorkspacePanel } from './components/integrations/GoogleSheetsWorkspacePanel';
 import { isCourseVisibleToUser, isNotificationVisibleToUser } from './utils/studentScope';
 import { AlertTriangle, Database, Loader2, RefreshCw } from 'lucide-react';
 
@@ -55,6 +56,7 @@ export default function App() {
 
   const [dbLoadState, setDbLoadState] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading');
   const [dbError, setDbError] = useState<string>('');
+  const [showDirectGoogleAuth, setShowDirectGoogleAuth] = useState<boolean>(false);
 
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     state: 'idle',
@@ -155,6 +157,23 @@ export default function App() {
       setDbError(res.message);
     }
   };
+
+  const handleApplyLoadedState = useCallback(
+    (nextState: AppDatabaseState, sourceLabel: string) => {
+      dbRef.current = nextState;
+      setDb(nextState);
+      setDbLoadState('ready');
+      setShowDirectGoogleAuth(false);
+      setSyncStatus({
+        state: 'success',
+        message: `โหลดข้อมูลจาก ${sourceLabel} เรียบร้อยแล้ว`,
+      });
+      window.setTimeout(() => {
+        setSyncStatus((s) => (s.state === 'success' ? { state: 'idle', message: '' } : s));
+      }, 3000);
+    },
+    []
+  );
 
   // Sequential Google Sheet updater: guarantees ordered saves & zero race conditions
   const updateDb = useCallback(
@@ -371,6 +390,7 @@ export default function App() {
             mode="dashboard"
             onUpdateDb={updateDb}
             onSyncFromSheet={syncFromSheet}
+            onApplyLoadedState={handleApplyLoadedState}
             onNavigate={handleSelectTab}
           />
         ) : (
@@ -389,6 +409,7 @@ export default function App() {
             mode="users"
             onUpdateDb={updateDb}
             onSyncFromSheet={syncFromSheet}
+            onApplyLoadedState={handleApplyLoadedState}
             onNavigate={handleSelectTab}
           />
         ) : null;
@@ -399,6 +420,7 @@ export default function App() {
             mode="classrooms"
             onUpdateDb={updateDb}
             onSyncFromSheet={syncFromSheet}
+            onApplyLoadedState={handleApplyLoadedState}
             onNavigate={handleSelectTab}
           />
         ) : (
@@ -429,11 +451,18 @@ export default function App() {
       case 'certificates':
         return <CertificateSystem db={db} currentUser={currentUser} onUpdateDb={updateDb} />;
       case 'reports':
-        return <ReportsView db={db} />;
+        return <ReportsView db={db} onOpenGoogleSheets={() => handleSelectTab('google-sheets')} />;
       case 'calendar':
         return <CalendarView db={db} currentUser={currentUser} onUpdateDb={updateDb} />;
       case 'media':
         return <MediaLibraryView db={db} currentUser={currentUser} onUpdateDb={updateDb} />;
+      case 'google-sheets':
+        return (
+          <GoogleSheetsWorkspacePanel
+            db={db}
+            onApplyLoadedState={handleApplyLoadedState}
+          />
+        );
       case 'wallpaper':
         return (
           <WallpaperSettings
@@ -466,7 +495,7 @@ export default function App() {
       />
 
       {!db ? (
-        <div className="min-h-screen w-full flex items-center justify-center p-4">
+        <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 gap-4">
           <div className="liquid-glass glass-sheen rounded-3xl p-8 max-w-md w-full text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-lg">
               {dbLoadState === 'loading' ? (
@@ -497,6 +526,13 @@ export default function App() {
                 >
                   <RefreshCw className="w-4 h-4" /> โหลดข้อมูลจาก Google Sheet ใหม่
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDirectGoogleAuth((v) => !v)}
+                  className="btn-soft w-full py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {showDirectGoogleAuth ? 'ซ่อนการเชื่อมต่อด้วยบัญชี Google' : 'เข้าสู่ระบบด้วย Google เพื่อเชื่อมต่อ Google Sheets โดยตรง'}
+                </button>
                 {dbLoadState === 'empty' && (
                   <button
                     onClick={handleInitializeEmptySheet}
@@ -508,6 +544,14 @@ export default function App() {
               </div>
             )}
           </div>
+          {showDirectGoogleAuth && (
+            <div className="max-w-4xl w-full">
+              <GoogleSheetsWorkspacePanel
+                db={null}
+                onApplyLoadedState={handleApplyLoadedState}
+              />
+            </div>
+          )}
         </div>
       ) : !currentUser ? (
         <LoginScreen

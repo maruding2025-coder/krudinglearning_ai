@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { AppDatabaseState, GradeLevel } from '../../types';
 import { GRADE_LEVELS } from '../../data/seedData';
-import { BarChart3, Download, Printer } from 'lucide-react';
+import { BarChart3, Download, FileSpreadsheet, Printer } from 'lucide-react';
 
 interface ReportsViewProps {
   db: AppDatabaseState;
+  onOpenGoogleSheets?: () => void;
 }
 
-export const ReportsView: React.FC<ReportsViewProps> = ({ db }) => {
+export const ReportsView: React.FC<ReportsViewProps> = ({ db, onOpenGoogleSheets }) => {
   const [gradeFilter, setGradeFilter] = useState<'ALL' | GradeLevel>('ALL');
   const [reportType, setReportType] = useState<'scores' | 'attendance' | 'atrisk'>('scores');
 
@@ -98,6 +99,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ db }) => {
           >
             <Printer className="w-4 h-4" /> พิมพ์ / PDF
           </button>
+          {onOpenGoogleSheets && (
+            <button
+              onClick={onOpenGoogleSheets}
+              className="btn-soft px-3.5 py-2 bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-4 h-4" /> ส่งออกเข้า Google Sheets
+            </button>
+          )}
         </div>
       </div>
 

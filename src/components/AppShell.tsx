@@ -10,6 +10,7 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   FolderOpen,
   Gamepad2,
@@ -68,6 +69,7 @@ export function getNavItemsForRole(role: User['role']): NavItem[] {
       { id: 'reports', label: 'รายงานและประเมินผล', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'calendar', label: 'ปฏิทินการเรียน', icon: <Calendar className="w-4 h-4" /> },
       { id: 'media', label: 'คลังสื่อและบันทึกข่าว Drive', icon: <FolderOpen className="w-4 h-4" /> },
+      { id: 'google-sheets', label: 'เชื่อมต่อ Google Sheets', icon: <FileSpreadsheet className="w-4 h-4" /> },
       { id: 'wallpaper', label: 'Wallpaper Engine', icon: <ImageIcon className="w-4 h-4" /> },
     ];
   }
@@ -85,6 +87,7 @@ export function getNavItemsForRole(role: User['role']): NavItem[] {
       { id: 'reports', label: 'รายงานและสรุปผล', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'calendar', label: 'ปฏิทินกิจกรรม', icon: <Calendar className="w-4 h-4" /> },
       { id: 'media', label: 'คลังสื่อและอัปโหลดข่าว', icon: <FolderOpen className="w-4 h-4" /> },
+      { id: 'google-sheets', label: 'เชื่อมต่อ Google Sheets', icon: <FileSpreadsheet className="w-4 h-4" /> },
     ];
   }
 

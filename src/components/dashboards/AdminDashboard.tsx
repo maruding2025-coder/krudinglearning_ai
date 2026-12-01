@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { AppDatabaseState, Classroom, Course, GradeLevel, User, UserRole } from '../../types';
 import { GRADE_LEVELS, PRIMARY_SUBJECTS } from '../../data/seedData';
+import { GoogleSheetsWorkspacePanel } from '../integrations/GoogleSheetsWorkspacePanel';
 import {
   Award,
   BarChart3,
@@ -236,6 +237,7 @@ interface AdminDashboardProps {
   mode: 'dashboard' | 'users' | 'classrooms';
   onUpdateDb: (updater: (prev: AppDatabaseState) => AppDatabaseState, syncMsg?: string) => void;
   onSyncFromSheet: () => Promise<void>;
+  onApplyLoadedState?: (nextState: AppDatabaseState, sourceLabel: string) => void;
   onNavigate: (tabId: string) => void;
 }
 
@@ -244,6 +246,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   mode,
   onUpdateDb,
   onSyncFromSheet,
+  onApplyLoadedState,
   onNavigate,
 }) => {
   const [subTab, setSubTab] = useState<'overview' | 'school' | 'sync'>('overview');
@@ -1111,13 +1114,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {subTab === 'sync' && (
-        <div className="liquid-glass rounded-3xl p-6 space-y-4">
-          <h3 className="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-            <Database className="w-5 h-5 text-sky-600" /> การเชื่อมต่อฐานข้อมูล Google Sheet และสำรองข้อมูล
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            ข้อมูลทั้งหมดจะบันทึกถาวรลง Google Sheet (SHEET_ID: 1s35hbYboujz34hGbB4TqRfHtWARGqTXGb77idiErZ-4) และไฟล์แนบลง Google Drive (FOLDER_ID: 1Y8gQn0Fpd_fVOm9Knsy_mwNK6wmU4ejQ) โดยไม่รีเซ็ตเมื่อโหลดหน้าใหม่
-          </p>
+        <div className="space-y-4">
+          <GoogleSheetsWorkspacePanel
+            db={db}
+            onApplyLoadedState={onApplyLoadedState}
+          />
+          <div className="liquid-glass rounded-3xl p-6 space-y-4">
+            <h3 className="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <Database className="w-5 h-5 text-sky-600" /> การเชื่อมต่อฐานข้อมูล Google Sheet และสำรองข้อมูล (Apps Script)
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              ข้อมูลทั้งหมดจะบันทึกถาวรลง Google Sheet (SHEET_ID: 1s35hbYboujz34hGbB4TqRfHtWARGqTXGb77idiErZ-4) และไฟล์แนบลง Google Drive (FOLDER_ID: 1Y8gQn0Fpd_fVOm9Knsy_mwNK6wmU4ejQ) โดยไม่รีเซ็ตเมื่อโหลดหน้าใหม่
+            </p>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={onSyncFromSheet}
@@ -1180,6 +1188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <code>{APPS_SCRIPT_CODE_TEMPLATE}</code>
               </pre>
             )}
+          </div>
           </div>
         </div>
       )}
