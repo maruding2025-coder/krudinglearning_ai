@@ -1,0 +1,6 @@
+{
+  "name": "KRUDING SOCIAL LEARNING AI",
+  "description": "ระบบจัดการเรียนรู้ดิจิทัลอัจฉริยะ สำหรับนักเรียนระดับประถมศึกษา ป.1–ป.6 (KRUDING SMART CLASS)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
